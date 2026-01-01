@@ -136,11 +136,11 @@ struct KeyboardView: View {
     private var keyboard: some View {
         GeometryReader { geo in
             let whiteKeyWidth = geo.size.width / 14  // 2 octaves = 14 white keys
-            let blackKeyWidth = whiteKeyWidth * 0.6
+            let blackKeyWidth = whiteKeyWidth * 0.7 // 0.6 for realistic piano
             
-            ZStack(alignment: .bottomLeading) {
+            ZStack(alignment: .topLeading) {
                 // White keys
-                HStack(spacing: 1) {
+                HStack(spacing: 0) {
                     ForEach(whiteKeyIndices, id: \.self) { index in
                         let note = whiteKeyNote(index)
                         WhiteKey(
@@ -148,34 +148,30 @@ struct KeyboardView: View {
                             onPress: { noteOn(note) },
                             onRelease: { noteOff(note) }
                         )
+                        .frame(width: whiteKeyWidth)
                     }
                 }
-                .border(Color.blue, width: 4)
                 
                 // Black keys
-                HStack(spacing: -blackKeyWidth) {
-                    ForEach(0..<14, id: \.self) { i in
-                        if hasBlackKey(at: i) {
-                            let note = blackKeyNote(at: i)
-                            BlackKey(
-                                isPressed: activeNotes.contains(note),
-                                onPress: { noteOn(note) },
-                                onRelease: { noteOff(note) }
-                            )
+                let blackKeyOffsets = getBlackKeyOffsets(numWhiteKeys: whiteKeyIndices.count, whiteKeyWidth: whiteKeyWidth, blackKeyWidth: blackKeyWidth)
+                ForEach(0..<14, id: \.self) { i in
+                    if hasBlackKey(at: i) {
+                        let note = blackKeyNote(at: i)
+                        BlackKey(
+                            isPressed: activeNotes.contains(note),
+                            onPress: { noteOn(note) },
+                            onRelease: { noteOff(note) }
+                        )
+                        .frame(width: blackKeyWidth)
+                        .offset(x: blackKeyOffsets[i])
+                    } else {
+                        Color.clear
                             .frame(width: blackKeyWidth)
-                            .offset(x: blackKeyOffset(at: i, keyWidth: whiteKeyWidth))
-                        } else {
-                            Color.clear
-                                .frame(width: blackKeyWidth)
-                        }
                     }
                 }
-                .padding(.leading, whiteKeyWidth * 0.7)
-                .border(Color.green, width: 4)
             }
         }
         .frame(height: HyaLayout.keyHeight)
-        .border(Color.red, width: 2)
     }
     
     // MARK: - Keyboard Helpers
@@ -204,9 +200,36 @@ struct KeyboardView: View {
         return UInt8((octave + octaveOffset) * 12 + blackNoteInOctave)
     }
     
-    private func blackKeyOffset(at index: Int, keyWidth: CGFloat) -> CGFloat {
+    private func getBlackKeyOffsets(numWhiteKeys: Int, whiteKeyWidth: CGFloat, blackKeyWidth: CGFloat) -> [CGFloat] {
+        let split = 0.6
+        var blackKeyOffsets: [CGFloat] = Array(repeating: 0.0, count: numWhiteKeys)
+        
+        for i in 0..<numWhiteKeys {
+            let octaveShift = CGFloat(i / 7) * whiteKeyWidth * 7
+            let position = i % 7
+            
+            let octaveOffset: CGFloat = switch position {
+            case 0:
+                whiteKeyWidth - split * blackKeyWidth
+            case 1:
+                2 * whiteKeyWidth - (1 - split) * blackKeyWidth
+            case 3:
+                4 * whiteKeyWidth - split * blackKeyWidth
+            case 4:
+                5 * whiteKeyWidth - blackKeyWidth / 2
+            case 5:
+                6 * whiteKeyWidth - (1 - split) * blackKeyWidth
+            default:
+                0.0
+            }
+            blackKeyOffsets[i] = octaveShift + octaveOffset
+        }
+        return blackKeyOffsets
+    }
+    
+    private func blackKeyOffset(at index: Int, whiteKeyWidth: CGFloat, blackKeyWidth: CGFloat) -> CGFloat {
         // 0  // Simplified - actual positioning handled by HStack
-        keyWidth * CGFloat(index)
+        whiteKeyWidth * CGFloat(index) + (whiteKeyWidth - blackKeyWidth / 2)
     }
     
     // MARK: - Note Handling
@@ -256,10 +279,9 @@ struct BlackKey: View {
     let onRelease: () -> Void
     
     var body: some View {
-        RoundedRectangle(cornerRadius: 2)
+        Rectangle()
             .fill(isPressed ? HyaTheme.keyBlackPressed : HyaTheme.keyBlack)
             .frame(height: HyaLayout.blackKeyHeight)
-            .shadow(color: .black.opacity(0.3), radius: 2, y: 2)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
