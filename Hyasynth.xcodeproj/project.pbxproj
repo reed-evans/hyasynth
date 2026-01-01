@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		003F4FC92F06EA9F002AC1A4 /* Hyasynth.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 002CE9432F0313A3001344AB /* Hyasynth.xcframework */; };
+		003F4FCA2F06EA9F002AC1A4 /* Hyasynth.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 002CE9432F0313A3001344AB /* Hyasynth.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		00703A892EF612B5001C294E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -23,7 +28,22 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		003F4FCB2F06EA9F002AC1A4 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				003F4FCA2F06EA9F002AC1A4 /* Hyasynth.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		002CE9432F0313A3001344AB /* Hyasynth.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Hyasynth.xcframework; path = "../hyasynth-engine/Hyasynth.xcframework"; sourceTree = "<group>"; };
 		00703A7B2EF612B4001C294E /* Hyasynth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Hyasynth.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		00703A882EF612B5001C294E /* HyasynthTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HyasynthTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00703A922EF612B5001C294E /* HyasynthUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HyasynthUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -52,6 +72,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				003F4FC92F06EA9F002AC1A4 /* Hyasynth.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -72,12 +93,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		002CE9422F0313A3001344AB /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				002CE9432F0313A3001344AB /* Hyasynth.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		00703A722EF612B4001C294E = {
 			isa = PBXGroup;
 			children = (
 				00703A7D2EF612B4001C294E /* Hyasynth */,
 				00703A8B2EF612B5001C294E /* HyasynthTests */,
 				00703A952EF612B5001C294E /* HyasynthUITests */,
+				002CE9422F0313A3001344AB /* Frameworks */,
 				00703A7C2EF612B4001C294E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -102,6 +132,7 @@
 				00703A772EF612B4001C294E /* Sources */,
 				00703A782EF612B4001C294E /* Frameworks */,
 				00703A792EF612B4001C294E /* Resources */,
+				003F4FCB2F06EA9F002AC1A4 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -397,6 +428,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = Q8G4Y7Y9QR;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -425,6 +457,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = Q8G4Y7Y9QR;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
