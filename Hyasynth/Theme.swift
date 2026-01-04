@@ -46,10 +46,10 @@ struct HyaTheme {
     ]
     
     // Keyboard
-    static let keyWhite = Color(hex: 0x4c4c4c)
-    static let keyWhitePressed = Color(hex: 0xD0D0D0)
+    static let keyWhite = Color(hex: 0x4C4C4C)
+    static let keyWhitePressed = accentDim// Color(hex: 0xCFCFC0)
     static let keyBlack = Color(hex: 0x393939)
-    static let keyBlackPressed = Color(hex: 0x404040)
+    static let keyBlackPressed = accentDim// Color(hex: 0x404040)
 }
 
 // MARK: - Typography
@@ -84,8 +84,8 @@ struct HyaLayout {
     static let trackHeight: CGFloat = 64
     static let clipHeight: CGFloat = 56
     static let keyWidth: CGFloat = 44
-    static let keyHeight: CGFloat = 100
-    static let blackKeyHeight: CGFloat = 60
+    static let keyHeight: CGFloat = 140
+    static let blackKeyHeight: CGFloat = 77
     static let transportHeight: CGFloat = 48
 }
 

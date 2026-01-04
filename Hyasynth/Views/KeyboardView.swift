@@ -135,43 +135,80 @@ struct KeyboardView: View {
     
     private var keyboard: some View {
         GeometryReader { geo in
-            let whiteKeyWidth = geo.size.width / 14  // 2 octaves = 14 white keys
+            let whiteKeyWidth = geo.size.width / 7  // 2 octaves = 14 white keys
             let blackKeyWidth = whiteKeyWidth * 0.7 // 0.6 for realistic piano
             
-            ZStack(alignment: .topLeading) {
-                // White keys
-                HStack(spacing: 0) {
-                    ForEach(whiteKeyIndices, id: \.self) { index in
-                        let note = whiteKeyNote(index)
-                        WhiteKey(
-                            isPressed: activeNotes.contains(note),
-                            onPress: { noteOn(note) },
-                            onRelease: { noteOff(note) }
-                        )
-                        .frame(width: whiteKeyWidth)
+            VStack(alignment: .center, spacing: 0) {
+                ZStack(alignment: .topLeading) {
+                    // White keys
+                    HStack(spacing: 0) {
+                        ForEach(whiteKeyIndices[..<7], id: \.self) { index in
+                            let note = whiteKeyNote(index)
+                            WhiteKey(
+                                isPressed: activeNotes.contains(note),
+                                onPress: { noteOn(note) },
+                                onRelease: { noteOff(note) }
+                            )
+                            .frame(width: whiteKeyWidth)
+                        }
+                    }
+                    
+                    // Black keys
+                    let blackKeyOffsets = getBlackKeyOffsets(numWhiteKeys: whiteKeyIndices.count, whiteKeyWidth: whiteKeyWidth, blackKeyWidth: blackKeyWidth)
+                    ForEach(0..<7, id: \.self) { i in
+                        if hasBlackKey(at: i) {
+                            let note = blackKeyNote(at: i)
+                            BlackKey(
+                                isPressed: activeNotes.contains(note),
+                                onPress: { noteOn(note) },
+                                onRelease: { noteOff(note) }
+                            )
+                            .frame(width: blackKeyWidth, height: HyaLayout.blackKeyHeight)
+                            .offset(x: blackKeyOffsets[i])
+                        } else {
+                            Color.clear
+                                .frame(width: blackKeyWidth)
+                        }
                     }
                 }
-                
-                // Black keys
-                let blackKeyOffsets = getBlackKeyOffsets(numWhiteKeys: whiteKeyIndices.count, whiteKeyWidth: whiteKeyWidth, blackKeyWidth: blackKeyWidth)
-                ForEach(0..<14, id: \.self) { i in
-                    if hasBlackKey(at: i) {
-                        let note = blackKeyNote(at: i)
-                        BlackKey(
-                            isPressed: activeNotes.contains(note),
-                            onPress: { noteOn(note) },
-                            onRelease: { noteOff(note) }
-                        )
-                        .frame(width: blackKeyWidth)
-                        .offset(x: blackKeyOffsets[i])
-                    } else {
-                        Color.clear
-                            .frame(width: blackKeyWidth)
+                .frame(height: HyaLayout.keyHeight, alignment: .top)
+                //-------------
+                ZStack(alignment: .topLeading) {
+                    // White keys
+                    HStack(spacing: 0) {
+                        ForEach(whiteKeyIndices[7..<14], id: \.self) { index in
+                            let note = whiteKeyNote(index)
+                            WhiteKey(
+                                isPressed: activeNotes.contains(note),
+                                onPress: { noteOn(note) },
+                                onRelease: { noteOff(note) }
+                            )
+                            .frame(width: whiteKeyWidth)
+                        }
+                    }
+                    
+                    // Black keys
+                    let blackKeyOffsets = getBlackKeyOffsets(numWhiteKeys: whiteKeyIndices.count, whiteKeyWidth: whiteKeyWidth, blackKeyWidth: blackKeyWidth)
+                    ForEach(7..<14, id: \.self) { i in
+                        if hasBlackKey(at: i) {
+                            let note = blackKeyNote(at: i)
+                            BlackKey(
+                                isPressed: activeNotes.contains(note),
+                                onPress: { noteOn(note) },
+                                onRelease: { noteOff(note) }
+                            )
+                            .frame(width: blackKeyWidth, height: HyaLayout.blackKeyHeight)
+                            .offset(x: blackKeyOffsets[i])
+                        } else {
+                            Color.clear
+                                .frame(width: blackKeyWidth)
+                        }
                     }
                 }
+                .frame(height: HyaLayout.keyHeight, alignment: .top)
             }
         }
-        .frame(height: HyaLayout.keyHeight)
+        .frame(height: 2*HyaLayout.keyHeight)
     }
     
     // MARK: - Keyboard Helpers
@@ -205,7 +242,6 @@ struct KeyboardView: View {
         var blackKeyOffsets: [CGFloat] = Array(repeating: 0.0, count: numWhiteKeys)
         
         for i in 0..<numWhiteKeys {
-            let octaveShift = CGFloat(i / 7) * whiteKeyWidth * 7
             let position = i % 7
             
             let octaveOffset: CGFloat = switch position {
@@ -222,7 +258,7 @@ struct KeyboardView: View {
             default:
                 0.0
             }
-            blackKeyOffsets[i] = octaveShift + octaveOffset
+            blackKeyOffsets[i] = octaveOffset
         }
         return blackKeyOffsets
     }
@@ -281,7 +317,6 @@ struct BlackKey: View {
     var body: some View {
         Rectangle()
             .fill(isPressed ? HyaTheme.keyBlackPressed : HyaTheme.keyBlack)
-            .frame(height: HyaLayout.blackKeyHeight)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in

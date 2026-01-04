@@ -7,8 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		003F4FC92F06EA9F002AC1A4 /* Hyasynth.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 002CE9432F0313A3001344AB /* Hyasynth.xcframework */; };
-		003F4FCA2F06EA9F002AC1A4 /* Hyasynth.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 002CE9432F0313A3001344AB /* Hyasynth.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		003F50082F08B92B002AC1A4 /* Hyasynth.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 002CE9432F0313A3001344AB /* Hyasynth.xcframework */; };
+		003F50092F08B92B002AC1A4 /* Hyasynth.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 002CE9432F0313A3001344AB /* Hyasynth.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -29,13 +29,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		003F4FCB2F06EA9F002AC1A4 /* Embed Frameworks */ = {
+		003F500A2F08B92B002AC1A4 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				003F4FCA2F06EA9F002AC1A4 /* Hyasynth.xcframework in Embed Frameworks */,
+				003F50092F08B92B002AC1A4 /* Hyasynth.xcframework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -72,7 +72,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				003F4FC92F06EA9F002AC1A4 /* Hyasynth.xcframework in Frameworks */,
+				003F50082F08B92B002AC1A4 /* Hyasynth.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -132,7 +132,7 @@
 				00703A772EF612B4001C294E /* Sources */,
 				00703A782EF612B4001C294E /* Frameworks */,
 				00703A792EF612B4001C294E /* Resources */,
-				003F4FCB2F06EA9F002AC1A4 /* Embed Frameworks */,
+				003F500A2F08B92B002AC1A4 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);

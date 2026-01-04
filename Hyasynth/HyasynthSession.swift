@@ -499,11 +499,8 @@ public final class HyasynthSession {
 public extension HyasynthSession {
     /// Create a simple synth chain: Oscillator -> Envelope -> Output
     func createSimpleSynth(oscillator: NodeType = .sineOsc) -> (osc: UInt32, env: UInt32, out: UInt32) {
-        print("[Hyasynth] Adding osc with node id \(oscillator.rawValue)")
         let osc = addNode(oscillator)
-        print("[Hyasynth] Adding env with node id \(NodeType.adsrEnv.rawValue)")
         let env = addNode(.adsrEnv)
-        print("[Hyasynth] Adding out with node id \(NodeType.output.rawValue)")
         let out = addNode(.output)
 
         connect(from: osc, to: env)
@@ -807,6 +804,7 @@ public final class HyasynthAudioHost {
             }
 
             // Render audio
+            // engine_process_commands(self.session.engineHandle)
             hyasynthEngine.render(frames: frameCount, left: leftBuffer, right: rightBuffer)
 
             return noErr

@@ -95,11 +95,7 @@ final class SessionManager: ObservableObject {
         registry = HyasynthRegistry()
         audioHost = HyasynthAudioHost(session: session, registry: registry)
 
-        print("[Hyasynth] Session created, registry count: \(registry.count)")
-
         setupDefaultGraph()
-        print("[Hyasynth] Graph setup complete - osc:\(oscNode) env:\(envNode) out:\(outNode)")
-        print("[Hyasynth] Node count: \(session.nodeCount), output node: \(String(describing: session.outputNode))")
 
         setupDefaultTracks()
 
@@ -109,7 +105,6 @@ final class SessionManager: ObservableObject {
             let audioSession = AVAudioSession.sharedInstance()
             try audioSession.setCategory(.playback, mode: .default, options: [])
             try audioSession.setActive(true)
-            print("[Hyasynth] iOS audio session configured")
         } catch {
             print("[Hyasynth] Failed to configure audio session: \(error)")
         }
@@ -117,11 +112,9 @@ final class SessionManager: ObservableObject {
 
         // Compile graph and start audio
         let compiled = audioHost.compileGraph()
-        print("[Hyasynth] Graph compiled: \(compiled)")
 
         do {
             try audioHost.start()
-            print("[Hyasynth] Audio host started, isRunning: \(audioHost.isRunning)")
         } catch {
             print("[Hyasynth] Failed to start audio: \(error)")
         }
