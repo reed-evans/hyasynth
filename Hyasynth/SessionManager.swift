@@ -71,7 +71,12 @@ final class SessionManager: ObservableObject {
     @Published var peakRight: Float = 0.0
     @Published var cpuLoad: Float = 0.0
     @Published var activeVoices: UInt32 = 0
-    
+
+    // Waveform visualization
+    let waveformBuffer = WaveformBuffer()
+    @Published var waveformSamples: [Float] = []
+    @Published var waveformScrollTime: TimeInterval = 0
+
     // View state
     @Published var viewMode: ViewMode = .keyboard
     @Published var tracks: [Track] = []
@@ -93,7 +98,7 @@ final class SessionManager: ObservableObject {
     init() {
         session = HyasynthSession(name: "Hyasynth")
         registry = HyasynthRegistry()
-        audioHost = HyasynthAudioHost(session: session, registry: registry)
+        audioHost = HyasynthAudioHost(session: session, registry: registry, waveformBuffer: waveformBuffer)
 
         setupDefaultGraph()
 
@@ -172,6 +177,10 @@ final class SessionManager: ObservableObject {
         peakRight = state.peakRight
         cpuLoad = state.cpuLoad
         activeVoices = state.activeVoices
+
+        // Update waveform
+        waveformSamples = waveformBuffer.getSamples()
+        waveformScrollTime += 1.0 / 30.0
 
         // Periodic debug output (every ~2 seconds)
         debugPrintCounter += 1

@@ -717,15 +717,20 @@ public final class HyasynthAudioHost {
     /// Whether the audio host is currently running.
     public private(set) var isRunning: Bool = false
 
+    /// Waveform buffer for visualization (optional).
+    public weak var waveformBuffer: WaveformBuffer?
+
     /// Create an audio host for the given session.
     ///
     /// - Parameters:
     ///   - session: The session containing the graph definition
     ///   - registry: The node registry for creating node instances
-    public init(session: HyasynthSession, registry: HyasynthRegistry) {
+    ///   - waveformBuffer: Optional buffer for waveform visualization
+    public init(session: HyasynthSession, registry: HyasynthRegistry, waveformBuffer: WaveformBuffer? = nil) {
         self.session = session
         self.engine = HyasynthAudioEngine(session: session, registry: registry)
         self.avEngine = AVAudioEngine()
+        self.waveformBuffer = waveformBuffer
     }
 
     deinit {
@@ -764,21 +769,22 @@ public final class HyasynthAudioHost {
         ) else {
             throw HyasynthError.audioFormatError
         }
-        
-//        avEngine.mainMixerNode.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, time in
-//            guard let channelData = buffer.floatChannelData else { return }
-//            let frameLength = Int(buffer.frameLength)
-//            
-//            // Check for non-zero samples
-//            var maxSample: Float = 0
-//            for frame in 0..<frameLength {
-//                maxSample = max(maxSample, abs(channelData[0][frame]))
-//            }
-//            
-//            if maxSample > 0.0001 {
-//                print("Audio detected! Max sample: \(maxSample)")
-//            }
-//        }
+
+        // Install tap for waveform visualization if buffer is provided
+        if let waveformBuffer = waveformBuffer {
+            avEngine.mainMixerNode.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, time in
+                guard let channelData = buffer.floatChannelData else { return }
+                let frameLength = Int(buffer.frameLength)
+
+                // Feed samples to waveform buffer with downsampling
+                waveformBuffer.addSamples(
+                    left: channelData[0],
+                    right: channelData[1],
+                    frameCount: frameLength,
+                    downsampleFactor: 8
+                )
+            }
+        }
 
         // Capture self weakly for the render callback
         let hyasynthEngine = engine

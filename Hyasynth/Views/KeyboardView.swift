@@ -30,9 +30,15 @@ struct KeyboardView: View {
             // Synth controls
             synthControls
                 .padding(HyaSpacing.lg)
-            
+
             Spacer()
-            
+
+            // Waveform display
+            WaveformView(samples: manager.waveformSamples, scrollTime: manager.waveformScrollTime)
+                .frame(height: 70)
+                .padding(.horizontal, HyaSpacing.lg)
+                .padding(.bottom, HyaSpacing.md)
+
             // Keyboard
             keyboard
         }
