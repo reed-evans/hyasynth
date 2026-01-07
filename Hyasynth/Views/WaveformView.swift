@@ -40,44 +40,45 @@ struct WaveformView: View {
             // Calculate scroll offset (continuous left scroll, no wrapping)
             let totalOffset = CGFloat(scrollTime) * scrollSpeed
 
-            // Number of samples to display
-            // Higher resolution: show more samples per pixel
-            let samplesPerPixel = max(1.0, CGFloat(sampleCount) / width)
+            // Pre-compute: samples per pixel column (constant for this render)
+            let samplesPerPixel = max(1, Int(ceil(CGFloat(sampleCount) / width)))
 
-            var hasMovedToStart = false
-
-            // Draw waveform - right edge always shows the newest available data
+            // Draw DAW-style waveform: min/max vertical bars per pixel column
             for pixelX in 0..<Int(width) {
-                // Calculate which sample to read for this pixel
-                // Right edge (pixelX = width-1) should map to the newest sample
-                // Left edge (pixelX = 0) should map to older samples
-
                 // Distance from right edge
                 let pixelsFromRight = width - 1 - CGFloat(pixelX)
 
-                // Calculate sample index (newest samples are at the end of the array)
-                // Add scroll offset to shift the view window
-                let sampleOffset = pixelsFromRight * samplesPerPixel - totalOffset
-                let sampleIndex = Int(CGFloat(sampleCount - 1) - sampleOffset)
+                // Calculate sample range for this pixel column
+                // Right edge shows newest samples
+                let baseSampleOffset = pixelsFromRight * CGFloat(samplesPerPixel) - totalOffset
+                let endSampleIndex = Int(CGFloat(sampleCount - 1) - baseSampleOffset)
+                let startSampleIndex = max(0, endSampleIndex - samplesPerPixel + 1)
 
-                // Only draw if sample is valid (no wrapping)
-                guard sampleIndex >= 0 && sampleIndex < sampleCount else { continue }
+                // Only draw if we have valid samples
+                guard endSampleIndex >= 0 && startSampleIndex < sampleCount else { continue }
 
-                // Get sample value and map to Y coordinate
-                let sample = samples[sampleIndex]
-                let clampedSample = max(-1.0, min(1.0, sample))
+                // Find min and max sample values in this pixel column's range
+                var minSample: Float = 0.0
+                var maxSample: Float = 0.0
 
-                // Map sample to Y position (inverted: -1.0 at bottom, +1.0 at top)
-                let y = midY - (CGFloat(clampedSample) * midY * 0.9)
-
-                let point = CGPoint(x: CGFloat(pixelX), y: y)
-
-                if !hasMovedToStart {
-                    path.move(to: point)
-                    hasMovedToStart = true
-                } else {
-                    path.addLine(to: point)
+                for sampleIndex in startSampleIndex...min(endSampleIndex, sampleCount - 1) {
+                    let sample = samples[sampleIndex]
+                    minSample = min(minSample, sample)
+                    maxSample = max(maxSample, sample)
                 }
+
+                // Clamp to valid range
+                minSample = max(-1.0, min(1.0, minSample))
+                maxSample = max(-1.0, min(1.0, maxSample))
+
+                // Map min/max to Y coordinates (inverted: -1.0 at bottom, +1.0 at top)
+                let minY = midY - (CGFloat(minSample) * midY * 0.9)
+                let maxY = midY - (CGFloat(maxSample) * midY * 0.9)
+
+                // Draw vertical line from max to min (top to bottom)
+                let x = CGFloat(pixelX)
+                path.move(to: CGPoint(x: x, y: maxY))
+                path.addLine(to: CGPoint(x: x, y: minY))
             }
         }
     }

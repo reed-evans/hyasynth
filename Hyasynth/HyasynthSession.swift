@@ -727,10 +727,28 @@ public final class HyasynthAudioHost {
     ///   - registry: The node registry for creating node instances
     ///   - waveformBuffer: Optional buffer for waveform visualization
     public init(session: HyasynthSession, registry: HyasynthRegistry, waveformBuffer: WaveformBuffer? = nil) {
+        // CRITICAL: Configure audio session BEFORE creating AVAudioEngine
+        // AVAudioEngine locks in its format based on the current session configuration
+        #if os(iOS)
+        do {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.playback, mode: .default, options: [])
+            try audioSession.setPreferredSampleRate(48000.0)
+            try audioSession.setActive(true)
+            print("[Hyasynth] AVAudioSession configured:")
+            print("  Preferred rate: 48000.0 Hz")
+            print("  Actual rate: \(audioSession.sampleRate) Hz")
+        } catch {
+            print("[Hyasynth] Failed to configure audio session: \(error)")
+        }
+        #endif
+
         self.session = session
         self.engine = HyasynthAudioEngine(session: session, registry: registry)
         self.avEngine = AVAudioEngine()
         self.waveformBuffer = waveformBuffer
+
+        print("[Hyasynth] AVAudioEngine created. Output node format: \(avEngine.outputNode.outputFormat(forBus: 0).sampleRate) Hz")
     }
 
     deinit {
@@ -740,11 +758,16 @@ public final class HyasynthAudioHost {
     /// Compile the session's graph.
     ///
     /// Call this after making structural changes to the graph.
-    /// Uses the current audio session's sample rate.
+    /// Uses the actual hardware sample rate.
     @discardableResult
     public func compileGraph() -> Bool {
-        let sampleRate = avEngine.outputNode.outputFormat(forBus: 0).sampleRate
-        return engine.compileGraph(sampleRate: sampleRate > 0 ? sampleRate : 48000.0)
+        // Get the actual hardware sample rate from the output node
+        let outputFormat = avEngine.outputNode.outputFormat(forBus: 0)
+        let hardwareSampleRate = outputFormat.sampleRate
+        let sampleRate = hardwareSampleRate > 0 ? hardwareSampleRate : 48000.0
+
+        print("[Hyasynth] Compiling graph at \(sampleRate) Hz (hardware rate: \(hardwareSampleRate))")
+        return engine.compileGraph(sampleRate: sampleRate)
     }
 
     /// Start audio playback.
@@ -754,13 +777,22 @@ public final class HyasynthAudioHost {
     public func start() throws {
         guard !isRunning else { return }
 
+        // CRITICAL: Use the actual hardware sample rate from the output node
+        // We CANNOT force this - we must match what the hardware is using
         let outputFormat = avEngine.outputNode.outputFormat(forBus: 0)
-        let sampleRate = outputFormat.sampleRate > 0 ? outputFormat.sampleRate : 48000.0
+        let hardwareSampleRate = outputFormat.sampleRate
 
-        // Prepare the engine if not already done
+        print("[Hyasynth] Hardware output format:")
+        print("  Sample rate: \(hardwareSampleRate) Hz")
+        print("  Channels: \(outputFormat.channelCount)")
+
+        // Use the actual hardware sample rate for everything
+        let sampleRate = hardwareSampleRate > 0 ? hardwareSampleRate : 48000.0
+
+        // Prepare the engine with the ACTUAL sample rate
         engine.prepare(sampleRate: sampleRate)
 
-        // Create the render format (stereo float)
+        // Create the render format matching the hardware sample rate
         guard let format = AVAudioFormat(
             commonFormat: .pcmFormatFloat32,
             sampleRate: sampleRate,
@@ -769,6 +801,9 @@ public final class HyasynthAudioHost {
         ) else {
             throw HyasynthError.audioFormatError
         }
+
+        print("[Hyasynth] Using sample rate: \(sampleRate) Hz for Hyasynth engine")
+        print("  Format: Float32, Non-interleaved, \(format.channelCount) channels")
 
         // Install tap for waveform visualization if buffer is provided
         if let waveformBuffer = waveformBuffer {
@@ -818,9 +853,30 @@ public final class HyasynthAudioHost {
 
         sourceNode = source
 
-        // Connect nodes: source -> output
+        // Connect nodes: source -> mixer
         avEngine.attach(source)
         avEngine.connect(source, to: avEngine.mainMixerNode, format: format)
+
+        // CRITICAL: Disconnect and reconnect mixer -> output with the correct format
+        // The mainMixerNode is auto-connected by default with a format from AVAudioSession
+        // We need to disconnect first, then reconnect with our desired sample rate
+        print("[Hyasynth] Before disconnect:")
+        print("  OutputNode input format: \(avEngine.outputNode.inputFormat(forBus: 0).sampleRate) Hz")
+        print("  MixerNode output format: \(avEngine.mainMixerNode.outputFormat(forBus: 0).sampleRate) Hz")
+
+        // Disconnect the auto-connection
+        avEngine.disconnectNodeOutput(avEngine.mainMixerNode, bus: 0)
+
+        print("[Hyasynth] After disconnect:")
+        print("  OutputNode input format: \(avEngine.outputNode.inputFormat(forBus: 0).sampleRate) Hz")
+        print("  MixerNode output format: \(avEngine.mainMixerNode.outputFormat(forBus: 0).sampleRate) Hz")
+
+        // Reconnect with our format
+        avEngine.connect(avEngine.mainMixerNode, to: avEngine.outputNode, format: format)
+
+        print("[Hyasynth] After reconnect:")
+        print("  OutputNode input format: \(avEngine.outputNode.inputFormat(forBus: 0).sampleRate) Hz")
+        print("  MixerNode output format: \(avEngine.mainMixerNode.outputFormat(forBus: 0).sampleRate) Hz")
 
         // Start the engine
         try avEngine.start()

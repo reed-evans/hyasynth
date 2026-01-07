@@ -104,19 +104,10 @@ final class SessionManager: ObservableObject {
 
         setupDefaultTracks()
 
-        // Configure audio session for iOS
-        #if os(iOS)
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setCategory(.playback, mode: .default, options: [])
-            try audioSession.setActive(true)
-        } catch {
-            print("[Hyasynth] Failed to configure audio session: \(error)")
-        }
-        #endif
+        // Audio session is configured in HyasynthAudioHost.init() before AVAudioEngine creation
 
         // Compile graph and start audio
-        let compiled = audioHost.compileGraph()
+        let _ = audioHost.compileGraph()
 
         do {
             try audioHost.start()
